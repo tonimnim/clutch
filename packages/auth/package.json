@@ -1,0 +1,27 @@
+{
+  "name": "@clutch/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./actions": "./src/actions.ts"
+  },
+  "dependencies": {
+    "next-auth": "5.0.0-beta.25",
+    "@clutch/db": "workspace:*",
+    "bcryptjs": "^2.4.3",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@clutch/config": "workspace:*",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20.0.0",
+    "next": "16.2.1",
+    "typescript": "^5.8.0"
+  },
+  "peerDependencies": {
+    "next": ">=16.0.0",
+    "react": ">=19.0.0"
+  }
+}

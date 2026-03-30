@@ -1,0 +1,19 @@
+driver.clutch.test {
+  reverse_proxy localhost:3000
+}
+
+mechanic.clutch.test {
+  reverse_proxy localhost:3001
+}
+
+fleet.clutch.test {
+  reverse_proxy localhost:3002
+}
+
+admin.clutch.test {
+  reverse_proxy localhost:3003
+}
+
+clutch.test {
+  reverse_proxy localhost:3004
+}

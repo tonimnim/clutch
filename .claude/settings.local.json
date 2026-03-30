@@ -1,7 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "WebSearch"
+      "WebSearch",
+      "WebFetch(domain:play.google.com)",
+      "Bash(cd \"C:/Users/antho/Clutch\" && pnpm ls --filter @clutch/auth --depth 0 2>&1)",
+      "Bash(cd \"C:/Users/antho/Clutch\" && pnpm ls --filter @clutch/driver | grep auth 2>&1)",
+      "Bash(cd \"C:/Users/antho/Clutch/packages/auth\" && npx tsc --noEmit 2>&1)",
+      "Bash(cd \"C:/Users/antho/Clutch\" && pnpm install 2>&1)",
+      "Bash(node:*)"
     ]
   }
 }
