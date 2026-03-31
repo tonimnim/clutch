@@ -30,6 +30,7 @@ export async function authorize(
   if (!valid) return null;
 
   return {
+    isEmailVerified: user.emailVerified,
     id: user.id,
     name: user.name,
     email: user.email,

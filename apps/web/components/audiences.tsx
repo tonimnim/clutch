@@ -1,4 +1,5 @@
 import { SectionWrapper } from "./section-wrapper";
+import { AnimateIn } from "./animate-in";
 import { Button } from "./button";
 import { MapPinIcon, WrenchIcon, TruckIcon } from "./icons";
 import { SIGNUP_URLS } from "../lib/urls";
@@ -55,9 +56,9 @@ export function Audiences() {
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-3">
-        {audiences.map((audience) => (
+        {audiences.map((audience, i) => (
+          <AnimateIn key={audience.title} delay={i * 150}>
           <div
-            key={audience.title}
             className="rounded-2xl border border-gray-200 p-5 transition-shadow hover:shadow-lg sm:p-8"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100">
@@ -83,6 +84,7 @@ export function Audiences() {
               </Button>
             </div>
           </div>
+          </AnimateIn>
         ))}
       </div>
     </SectionWrapper>

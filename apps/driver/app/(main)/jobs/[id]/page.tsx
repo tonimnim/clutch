@@ -9,7 +9,6 @@ interface JobData {
   issueType: string;
   description: string | null;
   status: string;
-  agreedPrice: number | null;
   pickupAddress: string | null;
   pickupLat: string;
   pickupLng: string;
@@ -26,7 +25,7 @@ interface JobData {
 
 const STATUSES = [
   { key: "pending", label: "Pending" },
-  { key: "matched", label: "Matched" },
+  { key: "accepted", label: "Accepted" },
   { key: "en_route", label: "En Route" },
   { key: "arrived", label: "Arrived" },
   { key: "in_progress", label: "In Progress" },
@@ -170,12 +169,14 @@ export default function JobTrackingPage() {
   const canCancel = !isCompleted && !isCancelled && !isDisputed;
 
   return (
-    <div className="px-4 pt-6 pb-8">
+    <div className="relative min-h-screen pb-8">
+      <div className="pointer-events-none fixed inset-0 bg-gradient-to-br from-brand-50 via-white to-emerald-50" />
+      <div className="relative px-4 pt-6 pb-8">
       {/* Header */}
       <div className="mb-6 flex items-center gap-3">
         <button
           onClick={() => router.push("/")}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/70 backdrop-blur-lg shadow-sm"
         >
           <svg
             width="20"
@@ -206,7 +207,7 @@ export default function JobTrackingPage() {
 
       {/* Status Progress */}
       {!isCancelled && !isDisputed && (
-        <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4">
+        <div className="mb-6 rounded-2xl border border-white/20 bg-white/70 p-4 shadow-sm backdrop-blur-lg">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">
             Status
           </p>
@@ -283,7 +284,7 @@ export default function JobTrackingPage() {
 
       {/* Mechanic Info */}
       {job.mechanic && (
-        <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4">
+        <div className="mb-6 rounded-2xl border border-white/20 bg-white/70 p-4 shadow-sm backdrop-blur-lg">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">
             Your Mechanic
           </p>
@@ -328,6 +329,31 @@ export default function JobTrackingPage() {
             </div>
           </div>
 
+          {/* Phone number — shown after mechanic accepts */}
+          {(job.status === "accepted" ||
+            job.status === "en_route" ||
+            job.status === "arrived" ||
+            job.status === "in_progress" ||
+            job.status === "completed") && (
+            <div className="mt-3 flex items-center gap-2 rounded-xl bg-gray-50 px-3 py-2">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#5E5D59"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+              </svg>
+              <span className="text-sm text-neutral-600">
+                {job.mechanic.phone}
+              </span>
+            </div>
+          )}
+
           {/* WhatsApp button */}
           <a
             href={formatWhatsAppLink(job.mechanic.phone)}
@@ -344,7 +370,7 @@ export default function JobTrackingPage() {
       )}
 
       {/* Job Details */}
-      <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4">
+      <div className="mb-6 rounded-2xl border border-white/20 bg-white/70 p-4 shadow-sm backdrop-blur-lg">
         <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">
           Job Details
         </p>
@@ -354,25 +380,20 @@ export default function JobTrackingPage() {
             <p className="text-sm text-brand-900">{job.description}</p>
           </div>
         )}
-        {job.agreedPrice && (
-          <div className="mb-3">
-            <p className="text-xs text-neutral-500">Agreed Price</p>
-            <p className="text-sm font-semibold text-brand-900">
-              KES {job.agreedPrice.toLocaleString()}
-            </p>
-          </div>
-        )}
         <div>
           <p className="text-xs text-neutral-500">Location</p>
           <p className="text-sm text-brand-900">
-            {job.pickupAddress || `${job.pickupLat}, ${job.pickupLng}`}
+            {job.pickupAddress ||
+              (job.pickupLat !== "0" || job.pickupLng !== "0"
+                ? `${job.pickupLat}, ${job.pickupLng}`
+                : "Location not set")}
           </p>
         </div>
       </div>
 
       {/* Rating prompt for completed jobs */}
       {showRating && !ratingSubmitted && (
-        <div className="mb-6 rounded-2xl border border-brand-200 bg-brand-50 p-4">
+        <div className="mb-6 rounded-2xl border border-white/20 bg-white/70 p-4 shadow-sm backdrop-blur-lg">
           <p className="mb-3 text-sm font-semibold text-brand-900">
             How was your experience?
           </p>
@@ -465,6 +486,7 @@ export default function JobTrackingPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

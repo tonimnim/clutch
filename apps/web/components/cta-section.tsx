@@ -1,15 +1,19 @@
+import { AnimateIn } from "./animate-in";
 import { SIGNUP_URLS } from "../lib/urls";
 
 export function CtaSection() {
   return (
     <section className="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700">
       <div className="mx-auto max-w-7xl px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
-        <h2 className="text-3xl font-bold text-white sm:text-4xl">
-          Ready to never be stranded again?
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-brand-300">
-          Join thousands of drivers and mechanics already using Clutch across Africa.
-        </p>
+        <AnimateIn>
+          <h2 className="text-3xl font-bold text-white sm:text-4xl">
+            Ready to never be stranded again?
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-brand-300">
+            Join thousands of drivers and mechanics already using Clutch across Africa.
+          </p>
+        </AnimateIn>
+        <AnimateIn delay={200}>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <a
             href={SIGNUP_URLS.driver}
@@ -24,6 +28,7 @@ export function CtaSection() {
             I&apos;m a Mechanic
           </a>
         </div>
+        </AnimateIn>
       </div>
     </section>
   );

@@ -24,21 +24,43 @@ async function requireMechanic() {
 export async function getSubscriptionInfo() {
   const sessionUser = await requireMechanic();
 
-  const [profile] = await db
-    .select()
+  const [row] = await db
+    .select({
+      // mechanic profile columns
+      id: mechanicProfiles.id,
+      userId: mechanicProfiles.userId,
+      mechanicType: mechanicProfiles.mechanicType,
+      businessName: mechanicProfiles.businessName,
+      businessAddress: mechanicProfiles.businessAddress,
+      isOnline: mechanicProfiles.isOnline,
+      lastLat: mechanicProfiles.lastLat,
+      lastLng: mechanicProfiles.lastLng,
+      locationUpdatedAt: mechanicProfiles.locationUpdatedAt,
+      verificationStatus: mechanicProfiles.verificationStatus,
+      idDocumentUrl: mechanicProfiles.idDocumentUrl,
+      specializations: mechanicProfiles.specializations,
+      carBrands: mechanicProfiles.carBrands,
+      ratingAvg: mechanicProfiles.ratingAvg,
+      totalJobs: mechanicProfiles.totalJobs,
+      walletBalance: mechanicProfiles.walletBalance,
+      subscriptionStatus: mechanicProfiles.subscriptionStatus,
+      subscriptionExpiresAt: mechanicProfiles.subscriptionExpiresAt,
+      profileCreatedAt: mechanicProfiles.createdAt,
+      // user phone
+      userPhone: users.phone,
+    })
     .from(mechanicProfiles)
+    .innerJoin(users, eq(users.id, mechanicProfiles.userId))
     .where(eq(mechanicProfiles.userId, sessionUser.id))
     .limit(1);
 
-  if (!profile) {
+  if (!row) {
     return { profile: null, history: [], user: null };
   }
 
-  const [user] = await db
-    .select({ phone: users.phone })
-    .from(users)
-    .where(eq(users.id, sessionUser.id))
-    .limit(1);
+  const { userPhone, profileCreatedAt, ...profileFields } = row;
+  const profile = { ...profileFields, createdAt: profileCreatedAt };
+  const user = { phone: userPhone };
 
   const history = await db
     .select()

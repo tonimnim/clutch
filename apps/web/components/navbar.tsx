@@ -1,6 +1,6 @@
 import { Button } from "./button";
 import { MobileMenu } from "./mobile-menu";
-import { SIGNUP_URLS } from "../lib/urls";
+import { SIGNUP_URLS, LOGIN_URLS } from "../lib/urls";
 
 const navLinks = [
   { label: "How It Works", href: "#how-it-works" },
@@ -35,14 +35,20 @@ export function Navbar() {
         </div>
 
         {/* Desktop CTA */}
-        <div className="hidden md:block">
+        <div className="hidden items-center gap-3 md:flex">
+          <a
+            href={LOGIN_URLS.driver}
+            className="rounded-full px-4 py-2 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+          >
+            Sign In
+          </a>
           <Button href={SIGNUP_URLS.driver} size="sm">
             Get Started
           </Button>
         </div>
 
         {/* Mobile hamburger */}
-        <MobileMenu links={navLinks} ctaHref={SIGNUP_URLS.driver} />
+        <MobileMenu links={navLinks} ctaHref={SIGNUP_URLS.driver} loginHref={LOGIN_URLS.driver} />
       </nav>
     </header>
   );

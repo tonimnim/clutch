@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@clutch/auth";
-import { db, eq, and } from "@clutch/db";
+import { db, eq, and, alias } from "@clutch/db";
 import { jobs, users, mechanicProfiles, ratings } from "@clutch/db";
 
 export async function getJob(jobId: string) {
@@ -11,66 +11,51 @@ export async function getJob(jobId: string) {
   }
 
   try {
-    const [jobRow] = await db
+    const mechanicUsers = alias(users, "mechanic_users");
+
+    const [row] = await db
       .select({
         id: jobs.id,
         issueType: jobs.issueType,
         description: jobs.description,
         status: jobs.status,
-        agreedPrice: jobs.agreedPrice,
         pickupAddress: jobs.pickupAddress,
         pickupLat: jobs.pickupLat,
         pickupLng: jobs.pickupLng,
         createdAt: jobs.createdAt,
         mechanicId: jobs.mechanicId,
         driverId: jobs.driverId,
+        mechanicUserId: mechanicUsers.id,
+        mechanicName: mechanicUsers.name,
+        mechanicPhone: mechanicUsers.phone,
+        mechanicAvatarUrl: mechanicUsers.avatarUrl,
+        mechanicRatingAvg: mechanicProfiles.ratingAvg,
+        mechanicTotalJobs: mechanicProfiles.totalJobs,
       })
       .from(jobs)
+      .leftJoin(mechanicUsers, eq(mechanicUsers.id, jobs.mechanicId))
+      .leftJoin(mechanicProfiles, eq(mechanicProfiles.userId, jobs.mechanicId))
       .where(eq(jobs.id, jobId))
       .limit(1);
 
-    if (!jobRow) {
+    if (!row) {
       return { error: "Job not found." };
     }
 
-    if (jobRow.driverId !== session.user.id) {
+    if (row.driverId !== session.user.id) {
       return { error: "You are not authorized to view this job." };
     }
 
-    // Get mechanic info if assigned
-    let mechanic = null;
-    if (jobRow.mechanicId) {
-      const [mechanicUser] = await db
-        .select({
-          id: users.id,
-          name: users.name,
-          phone: users.phone,
-          avatarUrl: users.avatarUrl,
-        })
-        .from(users)
-        .where(eq(users.id, jobRow.mechanicId))
-        .limit(1);
-
-      if (mechanicUser) {
-        const [profile] = await db
-          .select({
-            ratingAvg: mechanicProfiles.ratingAvg,
-            totalJobs: mechanicProfiles.totalJobs,
-          })
-          .from(mechanicProfiles)
-          .where(eq(mechanicProfiles.userId, jobRow.mechanicId))
-          .limit(1);
-
-        mechanic = {
-          id: mechanicUser.id,
-          name: mechanicUser.name,
-          phone: mechanicUser.phone,
-          avatarUrl: mechanicUser.avatarUrl,
-          ratingAvg: profile?.ratingAvg ?? null,
-          totalJobs: profile?.totalJobs ?? 0,
-        };
-      }
-    }
+    const mechanic = row.mechanicUserId
+      ? {
+          id: row.mechanicUserId,
+          name: row.mechanicName as string,
+          phone: row.mechanicPhone as string,
+          avatarUrl: row.mechanicAvatarUrl,
+          ratingAvg: row.mechanicRatingAvg ?? null,
+          totalJobs: row.mechanicTotalJobs ?? 0,
+        }
+      : null;
 
     // Check if the driver has already rated this job
     const [existingRating] = await db
@@ -86,15 +71,14 @@ export async function getJob(jobId: string) {
 
     return {
       job: {
-        id: jobRow.id,
-        issueType: jobRow.issueType,
-        description: jobRow.description,
-        status: jobRow.status,
-        agreedPrice: jobRow.agreedPrice,
-        pickupAddress: jobRow.pickupAddress,
-        pickupLat: jobRow.pickupLat,
-        pickupLng: jobRow.pickupLng,
-        createdAt: jobRow.createdAt.toISOString(),
+        id: row.id,
+        issueType: row.issueType,
+        description: row.description,
+        status: row.status,
+        pickupAddress: row.pickupAddress,
+        pickupLat: row.pickupLat,
+        pickupLng: row.pickupLng,
+        createdAt: row.createdAt.toISOString(),
         mechanic,
       },
       hasRated: !!existingRating,

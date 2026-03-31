@@ -56,7 +56,7 @@ export function Hero() {
           </div>
 
           {/* Trust stats */}
-          <div className="mt-10 flex flex-wrap justify-center gap-8 border-t border-brand-900/10 pt-6 md:justify-start">
+          <div className="mt-6 flex flex-wrap justify-center gap-8 border-t border-brand-900/10 pt-5 md:justify-start">
             {[
               { value: "500+", label: "Mechanics" },
               { value: "<15m", label: "Response" },

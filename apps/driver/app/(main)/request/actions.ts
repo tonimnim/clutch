@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@clutch/auth";
-import { db, eq } from "@clutch/db";
+import { db, eq, and } from "@clutch/db";
 import { jobs, driverVehicles } from "@clutch/db";
 
 interface CreateJobInput {
@@ -47,6 +47,16 @@ export async function createJob(input: CreateJobInput) {
     typeof input.pickupLng !== "number"
   ) {
     return { error: "Invalid location coordinates." };
+  }
+
+  // Verify vehicle belongs to this driver
+  if (input.driverVehicleId) {
+    const [vehicle] = await db
+      .select({ id: driverVehicles.id })
+      .from(driverVehicles)
+      .where(and(eq(driverVehicles.id, input.driverVehicleId), eq(driverVehicles.driverId, session.user.id)))
+      .limit(1);
+    if (!vehicle) return { error: "Vehicle not found." };
   }
 
   try {

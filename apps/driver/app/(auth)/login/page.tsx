@@ -66,6 +66,14 @@ export default function LoginPage() {
             placeholder="Enter your password"
             className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
           />
+          <div className="mt-1 text-right">
+            <Link
+              href="/forgot-password"
+              className="text-sm text-brand-500 hover:text-brand-600"
+            >
+              Forgot password?
+            </Link>
+          </div>
         </div>
 
         {state.error && (

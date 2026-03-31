@@ -80,7 +80,7 @@ export default function EditVehiclePage({
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="id" value={vehicle.id} />
 
-          <div className="rounded-2xl bg-white p-4 shadow-sm space-y-4">
+          <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4 shadow-sm space-y-4">
             <div>
               <label
                 htmlFor="make"
@@ -95,7 +95,7 @@ export default function EditVehiclePage({
                 required
                 defaultValue={vehicle.make}
                 placeholder="e.g. Toyota"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full rounded-xl border border-white/20 bg-white/60 backdrop-blur-sm px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
 
@@ -113,7 +113,7 @@ export default function EditVehiclePage({
                 required
                 defaultValue={vehicle.model}
                 placeholder="e.g. Camry"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full rounded-xl border border-white/20 bg-white/60 backdrop-blur-sm px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
 
@@ -133,7 +133,7 @@ export default function EditVehiclePage({
                 max={2026}
                 defaultValue={vehicle.year ?? ""}
                 placeholder="e.g. 2022"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full rounded-xl border border-white/20 bg-white/60 backdrop-blur-sm px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
 
@@ -150,7 +150,7 @@ export default function EditVehiclePage({
                 type="text"
                 defaultValue={vehicle.plateNumber ?? ""}
                 placeholder="e.g. KAA 123A"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full rounded-xl border border-white/20 bg-white/60 backdrop-blur-sm px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
 

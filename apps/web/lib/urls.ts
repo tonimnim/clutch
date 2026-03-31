@@ -17,3 +17,9 @@ export const SIGNUP_URLS = {
   mechanic: `${APP_URLS.mechanic}/signup`,
   fleet: `${APP_URLS.fleet}/signup`,
 } as const;
+
+export const LOGIN_URLS = {
+  driver: `${APP_URLS.driver}/login`,
+  mechanic: `${APP_URLS.mechanic}/login`,
+  fleet: `${APP_URLS.fleet}/login`,
+} as const;

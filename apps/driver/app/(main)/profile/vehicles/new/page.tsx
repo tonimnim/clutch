@@ -29,7 +29,11 @@ export default function AddVehiclePage() {
 
       <div className="p-4">
         <form action={formAction} className="space-y-4">
-          <div className="rounded-2xl bg-white p-4 shadow-sm space-y-4">
+          <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4 shadow-sm space-y-4">
+            <p className="text-xs text-neutral-500 pb-1">
+              Adding your vehicle helps us find mechanics who specialize in your car.
+            </p>
+
             <div>
               <label
                 htmlFor="make"
@@ -43,7 +47,7 @@ export default function AddVehiclePage() {
                 type="text"
                 required
                 placeholder="e.g. Toyota"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full rounded-xl border border-white/20 bg-white/60 backdrop-blur-sm px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
 
@@ -60,7 +64,7 @@ export default function AddVehiclePage() {
                 type="text"
                 required
                 placeholder="e.g. Camry"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full rounded-xl border border-white/20 bg-white/60 backdrop-blur-sm px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
 
@@ -79,7 +83,7 @@ export default function AddVehiclePage() {
                 min={1990}
                 max={2026}
                 placeholder="e.g. 2022"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full rounded-xl border border-white/20 bg-white/60 backdrop-blur-sm px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
 
@@ -95,7 +99,7 @@ export default function AddVehiclePage() {
                 name="plateNumber"
                 type="text"
                 placeholder="e.g. KAA 123A"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full rounded-xl border border-white/20 bg-white/60 backdrop-blur-sm px-4 py-3 text-sm text-brand-900 placeholder:text-gray-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
 

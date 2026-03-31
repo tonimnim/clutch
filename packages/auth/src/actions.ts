@@ -3,8 +3,9 @@
 import { db, eq, or, users } from "@clutch/db";
 import { signIn } from "./index";
 import { hashPassword } from "./password";
-import { signUpSchema, signInSchema, identifierType } from "./validation";
+import { publicSignUpSchema, signInSchema, identifierType } from "./validation";
 import { AuthError } from "next-auth";
+import { sendVerificationCodeAction } from "./verification";
 
 export type AuthActionState = {
   error?: string;
@@ -23,7 +24,7 @@ export async function signUpAction(
     role: formData.get("role"),
   };
 
-  const parsed = signUpSchema.safeParse(raw);
+  const parsed = publicSignUpSchema.safeParse(raw);
   if (!parsed.success) {
     return { error: parsed.error.errors[0].message };
   }
@@ -37,7 +38,7 @@ export async function signUpAction(
     .limit(1);
 
   if (existing) {
-    return { error: "A user with this email or phone already exists" };
+    return { error: "An account with this email or phone may already exist. Please sign in instead." };
   }
 
   const hashed = await hashPassword(password);
@@ -49,6 +50,20 @@ export async function signUpAction(
     password: hashed,
     role,
   });
+
+  // Send verification code
+  await sendVerificationCodeAction(email);
+
+  // Auto sign in (user is unverified, proxy will redirect to /verify)
+  try {
+    await signIn("credentials", {
+      identifier: email,
+      password,
+      redirect: false,
+    });
+  } catch {
+    // Sign-in failed — user will sign in manually after verification
+  }
 
   return { success: true };
 }

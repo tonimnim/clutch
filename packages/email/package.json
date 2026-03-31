@@ -1,0 +1,19 @@
+{
+  "name": "@clutch/email",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "nodemailer": "^6.10.0",
+    "resend": "^4.0.0"
+  },
+  "devDependencies": {
+    "@clutch/config": "workspace:*",
+    "@types/node": "^20.0.0",
+    "@types/nodemailer": "^6.4.17",
+    "typescript": "^5.8.0"
+  }
+}

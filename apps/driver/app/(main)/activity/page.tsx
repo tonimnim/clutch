@@ -6,7 +6,7 @@ import { jobs, users } from "@clutch/db";
 
 const STATUS_COLORS: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800",
-  matched: "bg-blue-100 text-blue-800",
+  accepted: "bg-blue-100 text-blue-800",
   en_route: "bg-indigo-100 text-indigo-800",
   arrived: "bg-purple-100 text-purple-800",
   in_progress: "bg-orange-100 text-orange-800",
@@ -52,7 +52,6 @@ export default async function ActivityPage() {
       id: jobs.id,
       issueType: jobs.issueType,
       status: jobs.status,
-      agreedPrice: jobs.agreedPrice,
       createdAt: jobs.createdAt,
       mechanicName: users.name,
     })
@@ -62,11 +61,13 @@ export default async function ActivityPage() {
     .orderBy(desc(jobs.createdAt));
 
   return (
-    <div className="px-4 pt-6">
+    <div className="relative min-h-screen">
+      <div className="pointer-events-none fixed inset-0 bg-gradient-to-br from-brand-50 via-white to-emerald-50" />
+      <div className="relative px-4 pt-6">
       <h1 className="mb-6 text-2xl font-bold text-brand-900">Activity</h1>
 
       {allJobs.length === 0 ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
+        <div className="rounded-2xl border border-white/20 bg-white/70 p-8 text-center shadow-sm backdrop-blur-lg">
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
             <svg
               width="28"
@@ -99,7 +100,7 @@ export default async function ActivityPage() {
         <div className="space-y-3">
           {allJobs.map((job) => (
             <Link key={job.id} href={`/jobs/${job.id}`}>
-              <div className="rounded-2xl border border-gray-200 bg-white p-4 transition-colors active:bg-gray-50">
+              <div className="rounded-2xl border border-white/20 bg-white/70 p-4 shadow-sm backdrop-blur-lg transition-colors active:bg-white/90">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
@@ -109,7 +110,9 @@ export default async function ActivityPage() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[job.status] || "bg-gray-100 text-gray-600"}`}
                       >
-                        {job.status.replace("_", " ")}
+                        {job.status === "accepted"
+                          ? "Accepted"
+                          : job.status.replace("_", " ")}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-neutral-500">
@@ -118,11 +121,6 @@ export default async function ActivityPage() {
                     {job.mechanicName && (
                       <p className="mt-0.5 text-xs text-neutral-500">
                         Mechanic: {job.mechanicName}
-                      </p>
-                    )}
-                    {job.agreedPrice && (
-                      <p className="mt-0.5 text-sm font-medium text-brand-700">
-                        KES {job.agreedPrice.toLocaleString()}
                       </p>
                     )}
                   </div>
@@ -145,6 +143,7 @@ export default async function ActivityPage() {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

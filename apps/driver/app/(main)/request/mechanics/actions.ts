@@ -1,27 +1,8 @@
 "use server";
 
 import { auth } from "@clutch/auth";
-import { db, eq, and } from "@clutch/db";
-import { jobs, mechanicProfiles, users } from "@clutch/db";
-
-function haversineDistance(
-  lat1: number,
-  lng1: number,
-  lat2: number,
-  lng2: number
-): number {
-  const R = 6371; // Earth's radius in km
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLng = ((lng2 - lng1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) *
-      Math.sin(dLng / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
+import { db, eq, and, findNearbyMechanics } from "@clutch/db";
+import { jobs, mechanicProfiles } from "@clutch/db";
 
 function estimateArrival(distanceKm: number): string {
   // Estimate ~30km/h average speed in urban areas
@@ -61,56 +42,23 @@ export async function getNearbyMechanics(jobId: string) {
     const pickupLat = Number(job.pickupLat);
     const pickupLng = Number(job.pickupLng);
 
-    // Fetch online, verified mechanics with location
-    const mechanicRows = await db
-      .select({
-        id: mechanicProfiles.id,
-        userId: mechanicProfiles.userId,
-        lastLat: mechanicProfiles.lastLat,
-        lastLng: mechanicProfiles.lastLng,
-        ratingAvg: mechanicProfiles.ratingAvg,
-        totalJobs: mechanicProfiles.totalJobs,
-        specializations: mechanicProfiles.specializations,
-        name: users.name,
-        avatarUrl: users.avatarUrl,
-      })
-      .from(mechanicProfiles)
-      .innerJoin(users, eq(mechanicProfiles.userId, users.id))
-      .where(
-        and(
-          eq(mechanicProfiles.isOnline, true),
-          eq(mechanicProfiles.verificationStatus, "verified")
-        )
-      );
+    // Fetch nearby mechanics via PostGIS spatial query
+    const nearbyRows = await findNearbyMechanics(pickupLat, pickupLng);
 
-    // Filter by distance (~20km) and sort
-    const maxDistance = 20; // km
-
-    const mechanicsWithDistance = mechanicRows
-      .filter((m) => m.lastLat !== null && m.lastLng !== null)
-      .map((m) => ({
-        id: m.id,
-        userId: m.userId,
-        name: m.name,
-        avatarUrl: m.avatarUrl,
-        ratingAvg: m.ratingAvg,
-        totalJobs: m.totalJobs,
-        specializations: m.specializations,
-        distance: haversineDistance(
-          pickupLat,
-          pickupLng,
-          Number(m.lastLat),
-          Number(m.lastLng)
-        ),
-        estimatedArrival: "",
-      }))
-      .filter((m) => m.distance <= maxDistance)
-      .sort((a, b) => a.distance - b.distance)
-      .map((m) => ({
-        ...m,
-        distance: Math.round(m.distance * 10) / 10,
-        estimatedArrival: estimateArrival(m.distance),
-      }));
+    const mechanicsWithDistance = nearbyRows.map((m) => {
+      const distanceKm = Math.round(Number(m.distanceKm) * 10) / 10;
+      return {
+        id: m.profileId as string,
+        userId: m.userId as string,
+        name: m.name as string,
+        avatarUrl: m.avatarUrl as string | null,
+        ratingAvg: m.ratingAvg as string | null,
+        totalJobs: m.totalJobs as number,
+        specializations: m.specializations as string[] | null,
+        distance: distanceKm,
+        estimatedArrival: estimateArrival(distanceKm),
+      };
+    });
 
     return { mechanics: mechanicsWithDistance };
   } catch (err) {

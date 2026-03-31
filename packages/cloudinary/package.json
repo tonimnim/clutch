@@ -1,0 +1,17 @@
+{
+  "name": "@clutch/cloudinary",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "cloudinary": "^2.5.0"
+  },
+  "devDependencies": {
+    "@clutch/config": "workspace:*",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.8.0"
+  }
+}

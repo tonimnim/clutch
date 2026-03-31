@@ -1,3 +1,4 @@
+import { AnimateIn } from "./animate-in";
 import { ShieldCheckIcon, MapPinIcon, WalletIcon, StarIcon } from "./icons";
 
 const signals = [
@@ -51,9 +52,10 @@ export function TrustSafety() {
 
         {/* 4-col features */}
         <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 sm:grid-cols-2 lg:grid-cols-4">
-          {signals.map((signal) => (
-            <div
+          {signals.map((signal, i) => (
+            <AnimateIn
               key={signal.title}
+              delay={i * 100}
               className="relative bg-white p-6 transition-colors hover:bg-brand-50/40"
             >
               <div className="flex items-center justify-between">
@@ -71,7 +73,7 @@ export function TrustSafety() {
               <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">
                 {signal.description}
               </p>
-            </div>
+            </AnimateIn>
           ))}
         </div>
       </div>

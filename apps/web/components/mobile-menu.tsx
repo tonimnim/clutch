@@ -7,9 +7,10 @@ import { Button } from "./button";
 type MobileMenuProps = {
   links: { label: string; href: string }[];
   ctaHref: string;
+  loginHref: string;
 };
 
-export function MobileMenu({ links, ctaHref }: MobileMenuProps) {
+export function MobileMenu({ links, ctaHref, loginHref }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -35,10 +36,17 @@ export function MobileMenu({ links, ctaHref }: MobileMenuProps) {
                 {link.label}
               </a>
             ))}
-            <div className="pt-2">
+            <div className="flex flex-col gap-2 pt-2">
               <Button href={ctaHref} size="sm">
                 Get Started
               </Button>
+              <a
+                href={loginHref}
+                onClick={() => setOpen(false)}
+                className="block rounded-full border border-gray-200 px-4 py-2 text-center text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+              >
+                Sign In
+              </a>
             </div>
           </div>
         </div>

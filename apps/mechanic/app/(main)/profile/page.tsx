@@ -92,7 +92,7 @@ export default async function ProfilePage() {
 
       {/* Profile Card */}
       <div className="relative -mt-12 px-4">
-        <div className="rounded-2xl bg-white p-6 shadow-sm">
+        <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-6">
           {/* Avatar + Info */}
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-500">
@@ -137,7 +137,7 @@ export default async function ProfilePage() {
 
       {/* Specializations */}
       <div className="mt-4 px-4">
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
+        <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4">
           <h3 className="mb-3 text-sm font-semibold text-brand-900">
             Specializations
           </h3>
@@ -157,7 +157,7 @@ export default async function ProfilePage() {
 
       {/* Car Brands */}
       <div className="mt-4 px-4">
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
+        <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4">
           <h3 className="mb-3 text-sm font-semibold text-brand-900">
             Car Brands
           </h3>
@@ -176,11 +176,11 @@ export default async function ProfilePage() {
       {/* Stats */}
       <div className="mt-4 px-4">
         <div className="grid grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-white p-4 text-center shadow-sm">
+          <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4 text-center">
             <p className="text-2xl font-bold text-brand-900">{ratingDisplay}</p>
             <p className="text-xs text-neutral-500">Rating</p>
           </div>
-          <div className="rounded-2xl bg-white p-4 text-center shadow-sm">
+          <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4 text-center">
             <p className="text-2xl font-bold text-brand-900">
               {profile?.totalJobs ?? 0}
             </p>
@@ -191,7 +191,7 @@ export default async function ProfilePage() {
 
       {/* Subscription Status */}
       <div className="mt-4 px-4">
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
+        <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-semibold text-brand-900">
@@ -220,7 +220,7 @@ export default async function ProfilePage() {
         <div className="space-y-2">
           <Link
             href="/profile/edit"
-            className="flex w-full items-center justify-between rounded-2xl bg-white px-4 py-4 shadow-sm transition-colors active:bg-gray-50"
+            className="flex w-full items-center justify-between rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 px-4 py-4 transition-colors active:bg-white/80"
           >
             <span className="text-sm font-medium text-brand-900">
               Edit Profile
@@ -242,7 +242,7 @@ export default async function ProfilePage() {
 
           <Link
             href="/subscription"
-            className="flex w-full items-center justify-between rounded-2xl bg-white px-4 py-4 shadow-sm transition-colors active:bg-gray-50"
+            className="flex w-full items-center justify-between rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 px-4 py-4 transition-colors active:bg-white/80"
           >
             <span className="text-sm font-medium text-brand-900">
               Manage Subscription
@@ -265,7 +265,7 @@ export default async function ProfilePage() {
           <form action={signOutAction}>
             <button
               type="submit"
-              className="flex w-full items-center justify-between rounded-2xl bg-white px-4 py-4 shadow-sm transition-colors active:bg-gray-50"
+              className="flex w-full items-center justify-between rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 px-4 py-4 transition-colors active:bg-white/80"
             >
               <span className="text-sm font-medium text-red-600">
                 Sign Out

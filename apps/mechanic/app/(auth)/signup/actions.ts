@@ -3,6 +3,7 @@
 import { db, eq, or, users } from "@clutch/db";
 import { mechanicProfiles } from "@clutch/db";
 import { hashPassword } from "@clutch/auth";
+import { sendVerificationCodeAction } from "@clutch/auth/verification";
 
 export type MechanicSignUpState = {
   error?: string;
@@ -68,6 +69,8 @@ export async function mechanicSignUpAction(
     businessName: mechanicType === "garage" ? businessName : null,
     businessAddress: mechanicType === "garage" ? businessAddress : null,
   });
+
+  await sendVerificationCodeAction(email);
 
   return { success: true };
 }

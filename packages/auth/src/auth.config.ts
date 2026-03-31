@@ -15,17 +15,22 @@ export const authConfig: NextAuthConfig = {
   ],
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: 7 * 24 * 60 * 60, // 7 days
   },
   pages: {
     signIn: "/login",
   },
   callbacks: {
-    jwt({ token, user }) {
+    jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id!;
         token.role = user.role;
         token.phone = user.phone;
+        token.emailVerified = (user as Record<string, unknown>).isEmailVerified as boolean;
+      }
+      // Refresh emailVerified on session update
+      if (trigger === "update") {
+        token.emailVerified = true;
       }
       return token;
     },
@@ -33,6 +38,7 @@ export const authConfig: NextAuthConfig = {
       session.user.id = token.id as string;
       session.user.role = token.role as string;
       session.user.phone = token.phone as string;
+      session.user.emailVerified = token.emailVerified as boolean;
       return session;
     },
   },

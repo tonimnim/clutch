@@ -8,6 +8,7 @@ import {
   decimal,
   timestamp,
   pgEnum,
+  index,
 } from "drizzle-orm/pg-core";
 
 export const userRoleEnum = pgEnum("user_role", [
@@ -19,13 +20,12 @@ export const userRoleEnum = pgEnum("user_role", [
 
 export const jobStatusEnum = pgEnum("job_status", [
   "pending",
-  "matched",
+  "accepted",
   "en_route",
   "arrived",
   "in_progress",
   "completed",
   "cancelled",
-  "disputed",
 ]);
 
 export const issueTypeEnum = pgEnum("issue_type", [
@@ -75,6 +75,11 @@ export const mechanicTypeEnum = pgEnum("mechanic_type", [
   "garage",
 ]);
 
+export const codeTypeEnum = pgEnum("code_type", [
+  "email_verification",
+  "password_reset",
+]);
+
 // ── Users ──
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -85,9 +90,26 @@ export const users = pgTable("users", {
   role: userRoleEnum("role").notNull(),
   country: varchar("country", { length: 2 }).default("KE").notNull(),
   avatarUrl: text("avatar_url"),
+  emailVerified: boolean("email_verified").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// ── Verification Codes ──
+export const verificationCodes = pgTable("verification_codes", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id")
+    .references(() => users.id)
+    .notNull(),
+  code: varchar("code", { length: 6 }).notNull(),
+  type: codeTypeEnum("type").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  usedAt: timestamp("used_at"),
+  attempts: integer("attempts").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("verification_codes_user_id_idx").on(table.userId),
+]);
 
 // ── Mechanic Profiles ──
 export const mechanicProfiles = pgTable("mechanic_profiles", {
@@ -114,7 +136,10 @@ export const mechanicProfiles = pgTable("mechanic_profiles", {
   subscriptionStatus: subscriptionStatusEnum("subscription_status").default("inactive").notNull(),
   subscriptionExpiresAt: timestamp("subscription_expires_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("mechanic_profiles_user_id_idx").on(table.userId),
+  index("mechanic_profiles_is_online_idx").on(table.isOnline),
+]);
 
 // ── Organisations ──
 export const organisations = pgTable("organisations", {
@@ -169,7 +194,9 @@ export const driverVehicles = pgTable("driver_vehicles", {
   plateNumber: varchar("plate_number", { length: 20 }),
   isDefault: boolean("is_default").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("driver_vehicles_driver_id_idx").on(table.driverId),
+]);
 
 // ── Jobs ──
 export const jobs = pgTable("jobs", {
@@ -188,11 +215,16 @@ export const jobs = pgTable("jobs", {
   pickupAddress: text("pickup_address"),
   status: jobStatusEnum("status").default("pending").notNull(),
   agreedPrice: integer("agreed_price"),
+  contactShared: boolean("contact_shared").default(false).notNull(),
   cancelledById: uuid("cancelled_by_id").references(() => users.id),
   cancellationReason: text("cancellation_reason"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("jobs_driver_id_idx").on(table.driverId),
+  index("jobs_mechanic_id_idx").on(table.mechanicId),
+  index("jobs_status_idx").on(table.status),
+]);
 
 // ── Job Locations ──
 export const jobLocations = pgTable("job_locations", {
@@ -220,7 +252,10 @@ export const ratings = pgTable("ratings", {
   score: integer("score").notNull(),
   comment: text("comment"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("ratings_rated_user_id_idx").on(table.ratedUserId),
+  index("ratings_job_id_idx").on(table.jobId),
+]);
 
 // ── Wallet Transactions ──
 export const walletTransactions = pgTable("wallet_transactions", {
@@ -233,7 +268,9 @@ export const walletTransactions = pgTable("wallet_transactions", {
   reference: varchar("reference", { length: 255 }),
   jobId: uuid("job_id").references(() => jobs.id),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("wallet_transactions_mechanic_id_idx").on(table.mechanicId),
+]);
 
 // ── Mechanic Subscriptions ──
 export const mechanicSubscriptions = pgTable("mechanic_subscriptions", {
@@ -248,4 +285,6 @@ export const mechanicSubscriptions = pgTable("mechanic_subscriptions", {
   startsAt: timestamp("starts_at").notNull(),
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("mechanic_subscriptions_profile_id_idx").on(table.mechanicProfileId),
+]);

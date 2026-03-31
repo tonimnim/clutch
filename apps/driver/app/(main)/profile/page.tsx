@@ -16,13 +16,13 @@ export default async function ProfilePage() {
   return (
     <div className="min-h-svh bg-gray-50 pb-24">
       {/* Header */}
-      <div className="bg-brand-500 px-4 pb-16 pt-12">
+      <div className="bg-gradient-to-br from-brand-500 to-brand-600 px-4 pb-16 pt-12">
         <h1 className="text-lg font-bold text-white">My Profile</h1>
       </div>
 
       {/* Profile Card */}
       <div className="px-4 -mt-12">
-        <div className="rounded-2xl bg-white p-6 shadow-sm">
+        <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-6 shadow-sm">
           <div className="flex items-center gap-4">
             {/* Avatar */}
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-100">
@@ -49,11 +49,11 @@ export default async function ProfilePage() {
       {/* Stats */}
       <div className="mt-4 px-4">
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-white p-4 shadow-sm">
+          <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4 shadow-sm">
             <p className="text-2xl font-bold text-brand-900">{totalJobs}</p>
             <p className="text-xs text-neutral-500">Total Jobs</p>
           </div>
-          <div className="rounded-2xl bg-white p-4 shadow-sm">
+          <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4 shadow-sm">
             <p className="text-2xl font-bold text-brand-900">
               {avgRating !== null ? avgRating.toFixed(1) : "--"}
             </p>
@@ -75,18 +75,19 @@ export default async function ProfilePage() {
         </div>
 
         {vehicles.length === 0 ? (
-          <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
-              <svg className="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-6 text-center shadow-sm">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 border border-brand-100">
+              <svg className="h-7 w-7 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0H21M3.375 14.25h3.75L8.25 9.75h7.5l1.125 4.5h3.75" />
               </svg>
             </div>
-            <p className="text-sm text-neutral-500">No vehicles saved yet.</p>
+            <p className="text-sm font-semibold text-brand-900 mb-1">No vehicles added yet</p>
+            <p className="text-xs text-neutral-500 mb-4">Add your vehicle to get matched with the right mechanic</p>
             <Link
               href="/profile/vehicles/new"
-              className="mt-3 inline-block text-sm font-semibold text-brand-500 hover:text-brand-600"
+              className="inline-block rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
             >
-              Add your first vehicle
+              Add Your Vehicle
             </Link>
           </div>
         ) : (
@@ -108,7 +109,7 @@ export default async function ProfilePage() {
         <form action={signOutAction}>
           <button
             type="submit"
-            className="w-full rounded-2xl bg-white px-4 py-3.5 text-center text-sm font-semibold text-red-500 shadow-sm transition-colors hover:bg-red-50"
+            className="w-full rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 px-4 py-3.5 text-center text-sm font-semibold text-red-500 shadow-sm transition-colors hover:bg-red-50"
           >
             Sign Out
           </button>

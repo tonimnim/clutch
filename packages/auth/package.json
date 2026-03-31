@@ -5,11 +5,13 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./actions": "./src/actions.ts"
+    "./actions": "./src/actions.ts",
+    "./verification": "./src/verification.ts"
   },
   "dependencies": {
     "next-auth": "5.0.0-beta.25",
     "@clutch/db": "workspace:*",
+    "@clutch/email": "workspace:*",
     "bcryptjs": "^2.4.3",
     "zod": "^3.23.0"
   },

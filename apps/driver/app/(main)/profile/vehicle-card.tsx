@@ -27,7 +27,7 @@ export function VehicleCard({
   const [isPending, startTransition] = useTransition();
 
   return (
-    <div className="rounded-2xl bg-white shadow-sm overflow-hidden">
+    <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 shadow-sm overflow-hidden">
       <div
         className="flex items-center gap-3 p-4"
         onClick={() => setShowActions(!showActions)}
@@ -45,10 +45,11 @@ export function VehicleCard({
               {vehicle.year ? `${vehicle.year} ` : ""}{vehicle.make} {vehicle.model}
             </p>
             {vehicle.isDefault && (
-              <span className="shrink-0 text-amber-500" title="Default vehicle">
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+              <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-brand-500 px-2 py-0.5 text-xs font-semibold text-white" title="Default vehicle">
+                <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                 </svg>
+                Default
               </span>
             )}
           </div>
@@ -71,7 +72,7 @@ export function VehicleCard({
 
       {/* Action buttons */}
       {showActions && (
-        <div className="flex border-t border-gray-100 divide-x divide-gray-100">
+        <div className="flex border-t border-white/30 divide-x divide-white/30">
           <Link
             href={`/profile/vehicles/${vehicle.id}/edit`}
             className="flex-1 py-2.5 text-center text-xs font-medium text-brand-600 transition-colors hover:bg-brand-50"

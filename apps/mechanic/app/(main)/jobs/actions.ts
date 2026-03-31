@@ -6,7 +6,7 @@ import {
   eq,
   and,
   desc,
-  sql,
+  inArray,
   jobs,
   users,
   driverVehicles,
@@ -33,7 +33,6 @@ export async function getJobRequests() {
       pickupLat: jobs.pickupLat,
       pickupLng: jobs.pickupLng,
       status: jobs.status,
-      agreedPrice: jobs.agreedPrice,
       createdAt: jobs.createdAt,
       driverName: users.name,
       driverPhone: users.phone,
@@ -43,7 +42,7 @@ export async function getJobRequests() {
     .where(
       and(
         eq(jobs.mechanicId, session.user.id),
-        sql`${jobs.status} IN ('matched', 'pending')`
+        eq(jobs.status, 'pending')
       )
     )
     .orderBy(desc(jobs.createdAt));
@@ -54,7 +53,7 @@ export async function getJobRequests() {
 export async function acceptJob(jobId: string) {
   const session = await getMechanicSession();
 
-  // Validate the job is assigned to this mechanic and in matched status
+  // Validate the job is assigned to this mechanic and in pending status
   const [job] = await db
     .select()
     .from(jobs)
@@ -62,7 +61,7 @@ export async function acceptJob(jobId: string) {
       and(
         eq(jobs.id, jobId),
         eq(jobs.mechanicId, session.user.id),
-        eq(jobs.status, "matched")
+        eq(jobs.status, "pending")
       )
     )
     .limit(1);
@@ -73,7 +72,7 @@ export async function acceptJob(jobId: string) {
 
   await db
     .update(jobs)
-    .set({ status: "en_route", updatedAt: new Date() })
+    .set({ status: "accepted", updatedAt: new Date() })
     .where(eq(jobs.id, jobId));
 
   revalidatePath("/");
@@ -91,7 +90,7 @@ export async function declineJob(jobId: string, reason: string) {
       and(
         eq(jobs.id, jobId),
         eq(jobs.mechanicId, session.user.id),
-        sql`${jobs.status} IN ('matched', 'pending')`
+        eq(jobs.status, 'pending')
       )
     )
     .limit(1);
@@ -117,12 +116,13 @@ export async function declineJob(jobId: string, reason: string) {
 
 export async function updateJobStatus(
   jobId: string,
-  newStatus: "arrived" | "in_progress" | "completed"
+  newStatus: "en_route" | "arrived" | "in_progress" | "completed"
 ) {
   const session = await getMechanicSession();
 
   // Determine valid previous status
   const validTransitions: Record<string, string> = {
+    en_route: "accepted",
     arrived: "en_route",
     in_progress: "arrived",
     completed: "in_progress",
@@ -149,11 +149,6 @@ export async function updateJobStatus(
     return { error: "Job not found or invalid status transition" };
   }
 
-  // If completing, require agreed price
-  if (newStatus === "completed" && !job.agreedPrice) {
-    return { error: "Please set an agreed price before completing the job" };
-  }
-
   await db
     .update(jobs)
     .set({ status: newStatus, updatedAt: new Date() })
@@ -161,38 +156,6 @@ export async function updateJobStatus(
 
   revalidatePath("/");
   revalidatePath("/jobs");
-  revalidatePath(`/jobs/${jobId}`);
-  return { success: true };
-}
-
-export async function setAgreedPrice(jobId: string, price: number) {
-  const session = await getMechanicSession();
-
-  if (price <= 0) {
-    return { error: "Price must be greater than zero" };
-  }
-
-  const [job] = await db
-    .select()
-    .from(jobs)
-    .where(
-      and(
-        eq(jobs.id, jobId),
-        eq(jobs.mechanicId, session.user.id),
-        sql`${jobs.status} IN ('en_route', 'arrived', 'in_progress')`
-      )
-    )
-    .limit(1);
-
-  if (!job) {
-    return { error: "Job not found or cannot set price" };
-  }
-
-  await db
-    .update(jobs)
-    .set({ agreedPrice: price, updatedAt: new Date() })
-    .where(eq(jobs.id, jobId));
-
   revalidatePath(`/jobs/${jobId}`);
   return { success: true };
 }
@@ -207,7 +170,7 @@ export async function cancelJob(jobId: string, reason: string) {
       and(
         eq(jobs.id, jobId),
         eq(jobs.mechanicId, session.user.id),
-        sql`${jobs.status} IN ('matched', 'en_route', 'arrived', 'in_progress')`
+        inArray(jobs.status, ['accepted', 'en_route', 'arrived', 'in_progress'])
       )
     )
     .limit(1);
@@ -235,7 +198,7 @@ export async function cancelJob(jobId: string, reason: string) {
 export async function getJobDetail(jobId: string) {
   const session = await getMechanicSession();
 
-  const [job] = await db
+  const [row] = await db
     .select({
       id: jobs.id,
       issueType: jobs.issueType,
@@ -250,31 +213,26 @@ export async function getJobDetail(jobId: string) {
       driverName: users.name,
       driverPhone: users.phone,
       driverAvatar: users.avatarUrl,
+      vehicleMake: driverVehicles.make,
+      vehicleModel: driverVehicles.model,
+      vehicleYear: driverVehicles.year,
+      vehiclePlateNumber: driverVehicles.plateNumber,
     })
     .from(jobs)
     .innerJoin(users, eq(users.id, jobs.driverId))
+    .leftJoin(driverVehicles, eq(driverVehicles.id, jobs.driverVehicleId))
     .where(
       and(eq(jobs.id, jobId), eq(jobs.mechanicId, session.user.id))
     )
     .limit(1);
 
-  if (!job) return null;
+  if (!row) return null;
 
-  // Try to get driver vehicle info
-  const [vehicleInfo] = await db
-    .select({
-      make: driverVehicles.make,
-      model: driverVehicles.model,
-      year: driverVehicles.year,
-      plateNumber: driverVehicles.plateNumber,
-    })
-    .from(driverVehicles)
-    .innerJoin(
-      jobs,
-      eq(jobs.driverVehicleId, driverVehicles.id)
-    )
-    .where(eq(jobs.id, jobId))
-    .limit(1);
+  const { vehicleMake, vehicleModel, vehicleYear, vehiclePlateNumber, ...job } = row;
 
-  return { ...job, vehicle: vehicleInfo ?? null };
+  const vehicle = vehicleMake !== null
+    ? { make: vehicleMake, model: vehicleModel, year: vehicleYear, plateNumber: vehiclePlateNumber }
+    : null;
+
+  return { ...job, vehicle };
 }

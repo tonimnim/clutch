@@ -1,19 +1,21 @@
+import { sql } from "drizzle-orm";
 import { db } from "../client";
-import { mechanicProfiles, users } from "../schema";
-import { eq, and, sql } from "drizzle-orm";
+import { users, mechanicProfiles } from "../schema";
 
 export type NearbyMechanic = {
-  id: string;
   userId: string;
   name: string;
   phone: string;
   avatarUrl: string | null;
+  profileId: string;
   mechanicType: "individual" | "garage";
   businessName: string | null;
   specializations: string[] | null;
   carBrands: string[] | null;
   ratingAvg: string | null;
   totalJobs: number;
+  lastLat: string | null;
+  lastLng: string | null;
   distanceKm: number;
 };
 
@@ -21,55 +23,63 @@ export type NearbyMechanic = {
  * Find nearby mechanics who are online, have an active subscription,
  * and are verified. Results sorted by distance (ascending), limited to 20.
  *
- * Uses the Haversine formula to calculate great-circle distance in kilometers.
+ * Uses PostGIS ST_DWithin for efficient index-based radius filtering and
+ * ST_DistanceSphere for accurate great-circle distance calculation.
+ *
+ * Optional filters:
+ * - issueType: only return mechanics whose specializations include this value
+ * - carBrand: only return mechanics whose car_brands include this value
  */
 export async function findNearbyMechanics(
   lat: number,
   lng: number,
-  radiusKm: number = 20
-): Promise<NearbyMechanic[]> {
-  const distanceSql = sql<number>`(
-    6371 * acos(
-      cos(radians(${lat}))
-      * cos(radians(${mechanicProfiles.lastLat}))
-      * cos(radians(${mechanicProfiles.lastLng}) - radians(${lng}))
-      + sin(radians(${lat}))
-      * sin(radians(${mechanicProfiles.lastLat}))
-    )
-  )`;
+  options?: {
+    radiusKm?: number;
+    issueType?: string;
+    carBrand?: string;
+  }
+) {
+  const radiusKm = options?.radiusKm ?? 20;
+  const radiusMeters = radiusKm * 1000;
+  const issueType = options?.issueType;
+  const carBrand = options?.carBrand;
 
-  const results = await db
-    .select({
-      id: mechanicProfiles.id,
-      userId: mechanicProfiles.userId,
-      name: users.name,
-      phone: users.phone,
-      avatarUrl: users.avatarUrl,
-      mechanicType: mechanicProfiles.mechanicType,
-      businessName: mechanicProfiles.businessName,
-      specializations: mechanicProfiles.specializations,
-      carBrands: mechanicProfiles.carBrands,
-      ratingAvg: mechanicProfiles.ratingAvg,
-      totalJobs: mechanicProfiles.totalJobs,
-      distanceKm: distanceSql.as("distance_km"),
-    })
-    .from(mechanicProfiles)
-    .innerJoin(users, eq(mechanicProfiles.userId, users.id))
-    .where(
-      and(
-        eq(mechanicProfiles.isOnline, true),
-        eq(mechanicProfiles.subscriptionStatus, "active"),
-        eq(mechanicProfiles.verificationStatus, "verified"),
-        sql`${mechanicProfiles.lastLat} IS NOT NULL`,
-        sql`${mechanicProfiles.lastLng} IS NOT NULL`,
-        sql`${distanceSql} <= ${radiusKm}`
+  const result = await db.execute(sql`
+    SELECT
+      u.id as "userId",
+      u.name,
+      u.phone,
+      u.avatar_url as "avatarUrl",
+      mp.id as "profileId",
+      mp.mechanic_type as "mechanicType",
+      mp.business_name as "businessName",
+      mp.specializations,
+      mp.car_brands as "carBrands",
+      mp.rating_avg as "ratingAvg",
+      mp.total_jobs as "totalJobs",
+      mp.last_lat as "lastLat",
+      mp.last_lng as "lastLng",
+      ST_DistanceSphere(
+        ST_MakePoint(CAST(mp.last_lng AS float8), CAST(mp.last_lat AS float8)),
+        ST_MakePoint(${lng}, ${lat})
+      ) / 1000.0 as "distanceKm"
+    FROM mechanic_profiles mp
+    INNER JOIN users u ON u.id = mp.user_id
+    WHERE mp.is_online = true
+      AND mp.verification_status = 'verified'
+      AND mp.subscription_status = 'active'
+      AND mp.last_lat IS NOT NULL
+      AND mp.last_lng IS NOT NULL
+      AND ST_DWithin(
+        ST_MakePoint(CAST(mp.last_lng AS float8), CAST(mp.last_lat AS float8))::geography,
+        ST_MakePoint(${lng}, ${lat})::geography,
+        ${radiusMeters}
       )
-    )
-    .orderBy(sql`distance_km`)
-    .limit(20);
+      ${issueType ? sql`AND ${issueType} = ANY(mp.specializations)` : sql``}
+      ${carBrand ? sql`AND ${carBrand} = ANY(mp.car_brands)` : sql``}
+    ORDER BY "distanceKm" ASC
+    LIMIT 20
+  `);
 
-  return results.map((r) => ({
-    ...r,
-    distanceKm: Number(r.distanceKm),
-  }));
+  return result.rows;
 }

@@ -9,12 +9,14 @@ declare module "next-auth" {
       phone: string;
       email: string;
       name: string;
+      emailVerified: boolean;
     };
   }
 
   interface User {
     role: string;
     phone: string;
+    isEmailVerified: boolean;
   }
 }
 
@@ -23,5 +25,6 @@ declare module "next-auth/jwt" {
     id: string;
     role: string;
     phone: string;
+    emailVerified: boolean;
   }
 }

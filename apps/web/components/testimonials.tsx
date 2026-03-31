@@ -1,4 +1,5 @@
 import { SectionWrapper } from "./section-wrapper";
+import { AnimateIn } from "./animate-in";
 
 type Testimonial = {
   quote: string;
@@ -117,9 +118,9 @@ export function Testimonials() {
       </div>
 
       <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {testimonials.map((t) => (
+        {testimonials.map((t, i) => (
+          <AnimateIn key={t.name} delay={(i % 3) * 120}>
           <div
-            key={t.name}
             className="group relative rounded-2xl border border-gray-200 bg-white p-4 transition-shadow duration-200 hover:shadow-lg sm:p-6"
           >
             {/* Green accent bar */}
@@ -167,6 +168,7 @@ export function Testimonials() {
               </div>
             </div>
           </div>
+          </AnimateIn>
         ))}
       </div>
     </SectionWrapper>

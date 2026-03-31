@@ -19,14 +19,14 @@ const issueLabels: Record<string, string> = {
 };
 
 const statusLabels: Record<string, string> = {
-  matched: "Matched",
+  accepted: "Accepted",
   en_route: "En Route",
   arrived: "Arrived",
   in_progress: "In Progress",
 };
 
 const statusColors: Record<string, string> = {
-  matched: "bg-amber-100 text-amber-700",
+  accepted: "bg-amber-100 text-amber-700",
   en_route: "bg-blue-100 text-blue-700",
   arrived: "bg-purple-100 text-purple-700",
   in_progress: "bg-brand-100 text-brand-700",
@@ -50,7 +50,7 @@ export default async function DashboardPage() {
     userName,
     activeJob,
     todayJobs,
-    todayEarnings,
+    todayRequests,
     rating,
     recentRequests,
   } = data;
@@ -118,17 +118,15 @@ export default async function DashboardPage() {
 
       {/* Stats */}
       <div className="mb-6 grid grid-cols-3 gap-3">
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
+        <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4">
           <p className="text-xs text-neutral-500">Today's Jobs</p>
           <p className="mt-1 text-2xl font-bold text-brand-900">{todayJobs}</p>
         </div>
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
-          <p className="text-xs text-neutral-500">Earnings</p>
-          <p className="mt-1 text-2xl font-bold text-brand-900">
-            {todayEarnings > 0 ? `$${todayEarnings}` : "$0"}
-          </p>
+        <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4">
+          <p className="text-xs text-neutral-500">Requests Today</p>
+          <p className="mt-1 text-2xl font-bold text-brand-900">{todayRequests}</p>
         </div>
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
+        <div className="rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4">
           <p className="text-xs text-neutral-500">Rating</p>
           <div className="mt-1 flex items-baseline gap-1">
             <p className="text-2xl font-bold text-brand-900">
@@ -155,7 +153,7 @@ export default async function DashboardPage() {
           </h2>
           <Link
             href={`/jobs/${activeJob.id}`}
-            className="block rounded-2xl bg-white p-4 shadow-sm border border-brand-100"
+            className="block rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4"
           >
             <div className="flex items-start justify-between">
               <div>
@@ -210,7 +208,7 @@ export default async function DashboardPage() {
               <Link
                 key={req.id}
                 href={`/jobs/${req.id}`}
-                className="block rounded-2xl bg-white p-4 shadow-sm"
+                className="block rounded-2xl bg-white/70 backdrop-blur-lg border border-white/20 p-4"
               >
                 <div className="flex items-start justify-between">
                   <div>
